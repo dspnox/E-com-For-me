@@ -29,8 +29,15 @@ const UPLOADS_DIR = path.resolve(__dirname, '../uploads');
 const SLIPS_DIR = path.resolve(UPLOADS_DIR, 'slips');
 
 // เชื่อมต่อ PostgreSQL โดยตรงผ่าน pg สำหรับ Transaction และคำสั่ง UPDATE/ALTER
+// (เปิด SSL อัตโนมัติเมื่อเชื่อมต่อฐานข้อมูลบน Cloud เช่น Render/Neon/Supabase)
+const isLocalDb =
+  !process.env.DATABASE_URL ||
+  process.env.DATABASE_URL.includes('localhost') ||
+  process.env.DATABASE_URL.includes('127.0.0.1');
+
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
+  ...(isLocalDb ? {} : { ssl: { rejectUnauthorized: false } }),
 });
 
 const ALLOWED_ORDER_STATUSES = ['PENDING', 'PAID', 'SHIPPED', 'LOST', 'CANCELLED'];

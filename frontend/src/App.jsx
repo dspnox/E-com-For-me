@@ -29,7 +29,8 @@ const QR_CANCEL_NOTIFICATION_STORAGE_KEY = 'void_streetwear_qr_cancel_notificati
 const APP_NOTIFICATIONS_STORAGE_KEY = 'void_streetwear_app_notifications_v1';
 const ADMIN_SEEN_ORDER_IDS_STORAGE_KEY = 'void_streetwear_admin_seen_order_ids_v1';
 const QR_PAYMENT_TIMEOUT_MS = 240 * 1000;
-const PROMPTPAY_QR_IMAGE = '/pea-promptpay-qr.jpg';
+const BASE_URL = import.meta.env.BASE_URL || '/';
+const PROMPTPAY_QR_IMAGE = `${BASE_URL}pea-promptpay-qr.jpg`;
 const PROMPTPAY_RECIPIENT_NAME = 'น.ส. พัชรินทร์ ศรีชมชื่น';
 
 // ตารางขนาดสำหรับแสดงบน Quick Add, Quick View และในตะกร้า (BAG)
@@ -97,7 +98,8 @@ const isAdminRoute = () => {
   if (typeof window === 'undefined') return false;
   const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
   const hash = window.location.hash.replace(/\/+$/, '').toLowerCase();
-  return path === '/admin' || hash === '#/admin';
+  const normalizedBase = BASE_URL.replace(/\/+$/, '').toLowerCase();
+  return path === `${normalizedBase}/admin` || path === '/admin' || hash === '#/admin';
 };
 
 // ไอคอนเส้นคมมินิมอล
@@ -653,9 +655,9 @@ function App() {
       const hash = window.location.hash.replace(/\/+$/, '').toLowerCase();
       const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
       if (hash === '#/admin') {
-        window.history.pushState({}, '', window.location.pathname || '/');
-      } else if (path === '/admin') {
-        window.history.pushState({}, '', '/');
+        window.history.pushState({}, '', window.location.pathname || BASE_URL);
+      } else if (path.endsWith('/admin')) {
+        window.history.pushState({}, '', BASE_URL);
       }
     }
     setView('store');
@@ -2310,7 +2312,7 @@ function App() {
               }}
             >
               <img
-                src="/images/hero-lookbook.jpg"
+                src={`${BASE_URL}images/hero-lookbook.jpg`}
                 alt="VOID® Editorial Lookbook Campaign"
                 className="hero-feature-img"
               />

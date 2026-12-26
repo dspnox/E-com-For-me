@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: void-streetwear-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: void-streetwear-db
+          property: connectionString
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+
+databases:
+  - name: void-streetwear-db
+    plan: free
+    databaseName: streetwear_postgres
+    user: admin
