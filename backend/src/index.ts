@@ -117,8 +117,59 @@ const maskName = (name: string) => {
     .join(' ');
 };
 
-// เพิ่มคอลัมน์เก็บสลิป, token และเลขพัสดุอัตโนมัติหากยังไม่มีในตาราง "Order"
+// สร้างตารางหลักอัตโนมัติหากยังไม่มี (สำหรับ DB ใหม่บน Cloud) และเพิ่มคอลัมน์เสริม
 const ensureOrderColumns = async () => {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS "Category" (
+      id SERIAL PRIMARY KEY,
+      name TEXT NOT NULL UNIQUE
+    )
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS "Product" (
+      id SERIAL PRIMARY KEY,
+      category_id INTEGER NOT NULL REFERENCES "Category"(id),
+      name TEXT NOT NULL,
+      description TEXT,
+      price NUMERIC(10, 2) NOT NULL,
+      stock_quantity INTEGER NOT NULL DEFAULT 0,
+      image_url TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      is_active BOOLEAN NOT NULL DEFAULT TRUE
+    )
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS "Order" (
+      id SERIAL PRIMARY KEY,
+      customer_name TEXT NOT NULL,
+      customer_phone TEXT NOT NULL,
+      shipping_address TEXT NOT NULL,
+      total_price NUMERIC(10, 2) NOT NULL,
+      payment_method TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS "OrderItem" (
+      id SERIAL PRIMARY KEY,
+      order_id INTEGER NOT NULL REFERENCES "Order"(id),
+      product_id INTEGER NOT NULL REFERENCES "Product"(id),
+      product_name TEXT NOT NULL,
+      price NUMERIC(10, 2) NOT NULL,
+      discount NUMERIC(10, 2) NOT NULL DEFAULT 0,
+      quantity INTEGER NOT NULL,
+      total NUMERIC(10, 2) NOT NULL,
+      size VARCHAR(10) DEFAULT NULL
+    )
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS "ShopSetting" (
+      id SERIAL PRIMARY KEY,
+      qr_code_url TEXT NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
   await pool.query(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS shipped_at TIMESTAMPTZ`);
   await pool.query(`ALTER TABLE "OrderItem" ADD COLUMN IF NOT EXISTS size VARCHAR(10) DEFAULT NULL`);
   await pool.query(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS slip_url TEXT`);
